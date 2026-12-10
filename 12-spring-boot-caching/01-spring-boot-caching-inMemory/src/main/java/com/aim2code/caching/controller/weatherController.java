@@ -1,6 +1,7 @@
 package com.aim2code.caching.controller;
 
 import com.aim2code.caching.entity.weather;
+import com.aim2code.caching.service.cacheInspectionService;
 import com.aim2code.caching.service.weatherService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheEvict;
@@ -15,10 +16,12 @@ import java.util.List;
 public class weatherController {
 
     private weatherService weatherService;
+    private cacheInspectionService cacheInspectionService;
 
     @Autowired
-    public weatherController(weatherService weatherService) {
+    public weatherController(weatherService weatherService, cacheInspectionService cacheInspectionService) {
         this.weatherService = weatherService;
+        this.cacheInspectionService = cacheInspectionService;
     }
 
     //find all avaialble weathers
@@ -30,7 +33,7 @@ public class weatherController {
 
     //find weather by city
     @GetMapping("/weather/{city}")
-    @Cacheable(value = "weatherCache")
+    @Cacheable(value = "weatherCache",key="#city")
     public weather findByCity(@PathVariable String city)
     {
         return weatherService.findbyCity(city);
@@ -65,6 +68,12 @@ public class weatherController {
     public String deleteById(@PathVariable Integer id)
     {
         return weatherService.deleteById(id);
+    }
+
+    //find the cache for debug
+    @GetMapping("/weather/cache/{cacheName}")
+    public void getCacheDetails(@PathVariable String cacheName){
+        cacheInspectionService.printCacheContents(cacheName);
     }
 
 }
